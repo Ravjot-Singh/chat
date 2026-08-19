@@ -88,7 +88,9 @@ const signup = async (req, res) => {
 
 const login = async (req, res) => {
 
-    const { email, password } = req.body;
+    let { email, password } = req.body;
+
+    email = typeof email === 'string' ? email.trim().toLowerCase() : "";
 
     if (!email || !password) {
         return res.status(400).json({ message: "Both email and password are required!" });
