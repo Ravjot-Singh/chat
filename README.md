@@ -4,6 +4,7 @@ A lightweight, real-time one-to-one messaging platform built with the MERN stack
 
 Users can create accounts, log in, browse other users, start conversations, exchange text and image messages in real time, update their profile picture, see online presence, toggle sound effects, and receive a welcome email after signup.
 
+Deployment link :- https://chat-g9ly.onrender.com
 ---
 
 ## Table of Contents
