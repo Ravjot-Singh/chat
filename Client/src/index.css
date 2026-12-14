@@ -1,46 +1,194 @@
 @import "tailwindcss";
-@plugin "daisyui";
 
-@property --border-angle {
-  inherits: false;
-  initial-value: 0deg;
-  syntax: "<angle>";
+/* ---------- Chat-In theme tokens ---------- */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --c-accent: #4a7fc1;
+  --c-accent-hover: #3f6faa;
+  --c-on-accent: #ffffff;
+
+  --c-page: #eef2f7;
+  --c-band: #4a7fc1;
+  --c-band-text: #ffffff;
+  --c-card: #ffffff;
+  --c-field: #ffffff;
+  --c-field-border: #d0d8e4;
+
+  --c-rail: #1e1f22;
+  --c-sidebar: #ffffff;
+  --c-chat: #eef2f7;
+
+  --c-bar: #4a7fc1;
+  --c-bar-text: #ffffff;
+  --c-bar-muted: #dce8f7;
+  --c-bar-status: #dce8f7;
+  --c-bar-hover: rgb(255 255 255 / 0.15);
+  --c-chat-bar: #4a7fc1;
+  --c-chat-bar-border: transparent;
+
+  --c-text: #1f2a37;
+  --c-text-strong: #111827;
+  --c-muted: #667085;
+  --c-placeholder: #98a2b3;
+  --c-border: #e3e8ef;
+  --c-hover: #f3f6fa;
+  --c-selected: #e3edf9;
+  --c-tab-active-text: #2f5e99;
+
+  --c-bubble-in: #ffffff;
+  --c-bubble-out: #dcebff;
+  --c-bubble-text: #1f2a37;
+  --c-time: #667085;
+
+  --c-input-area: #f0f3f7;
+  --c-input: #ffffff;
+  --c-pill: #ffffff;
+  --c-pill-text: #4b5565;
+
+  --c-popover: #ffffff;
+  --c-online: #22c55e;
+  --c-danger: #dc2626;
+  --c-skeleton: #e3e8ef;
 }
 
-@keyframes border {
-  to {
-    --border-angle: 360deg;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-accent: #5b9bef;
+  --c-accent-hover: #4a8be0;
+  --c-on-accent: #ffffff;
+
+  --c-page: #1e1f22;
+  --c-band: transparent;
+  --c-band-text: #b5bac1;
+  --c-card: #313338;
+  --c-field: #1e1f22;
+  --c-field-border: transparent;
+
+  --c-rail: #1e1f22;
+  --c-sidebar: #2b2d31;
+  --c-chat: #313338;
+
+  --c-bar: #1e1f22;
+  --c-bar-text: #f2f3f5;
+  --c-bar-muted: #949ba4;
+  --c-bar-status: #23a55a;
+  --c-bar-hover: rgb(255 255 255 / 0.08);
+  --c-chat-bar: #313338;
+  --c-chat-bar-border: #26272b;
+
+  --c-text: #dbdee1;
+  --c-text-strong: #f2f3f5;
+  --c-muted: #949ba4;
+  --c-placeholder: #6d6f78;
+  --c-border: #1f2023;
+  --c-hover: #35373c;
+  --c-selected: #404249;
+  --c-tab-active-text: #f2f3f5;
+
+  --c-bubble-in: #383a40;
+  --c-bubble-out: #2f3b4e;
+  --c-bubble-text: #dbdee1;
+  --c-time: #949ba4;
+
+  --c-input-area: #313338;
+  --c-input: #383a40;
+  --c-pill: #2b2d31;
+  --c-pill-text: #b5bac1;
+
+  --c-popover: #111214;
+  --c-online: #23a55a;
+  --c-danger: #f23f43;
+  --c-skeleton: #3f4147;
 }
 
-.border-animated {
-  background: linear-gradient(45deg,#172033,#1e293b 50%,#172033) padding-box,
-              conic-gradient(from var(--border-angle), #4755697a 80%, #06b6d4 86%, #67e8f9 90%, #06b6d4 94%, #4755697a) border-box;
-  animation: border 4s linear infinite;
+/* Expose the tokens as Tailwind colours: bg-ci-accent, text-ci-muted, ... */
+@theme inline {
+  --color-ci-accent: var(--c-accent);
+  --color-ci-accent-hover: var(--c-accent-hover);
+  --color-ci-on-accent: var(--c-on-accent);
+  --color-ci-page: var(--c-page);
+  --color-ci-band: var(--c-band);
+  --color-ci-band-text: var(--c-band-text);
+  --color-ci-card: var(--c-card);
+  --color-ci-field: var(--c-field);
+  --color-ci-field-border: var(--c-field-border);
+  --color-ci-rail: var(--c-rail);
+  --color-ci-sidebar: var(--c-sidebar);
+  --color-ci-chat: var(--c-chat);
+  --color-ci-bar: var(--c-bar);
+  --color-ci-bar-text: var(--c-bar-text);
+  --color-ci-bar-muted: var(--c-bar-muted);
+  --color-ci-bar-status: var(--c-bar-status);
+  --color-ci-bar-hover: var(--c-bar-hover);
+  --color-ci-chat-bar: var(--c-chat-bar);
+  --color-ci-chat-bar-border: var(--c-chat-bar-border);
+  --color-ci-text: var(--c-text);
+  --color-ci-text-strong: var(--c-text-strong);
+  --color-ci-muted: var(--c-muted);
+  --color-ci-placeholder: var(--c-placeholder);
+  --color-ci-border: var(--c-border);
+  --color-ci-hover: var(--c-hover);
+  --color-ci-selected: var(--c-selected);
+  --color-ci-tab-active-text: var(--c-tab-active-text);
+  --color-ci-bubble-in: var(--c-bubble-in);
+  --color-ci-bubble-out: var(--c-bubble-out);
+  --color-ci-bubble-text: var(--c-bubble-text);
+  --color-ci-time: var(--c-time);
+  --color-ci-input-area: var(--c-input-area);
+  --color-ci-input: var(--c-input);
+  --color-ci-pill: var(--c-pill);
+  --color-ci-pill-text: var(--c-pill-text);
+  --color-ci-popover: var(--c-popover);
+  --color-ci-online: var(--c-online);
+  --color-ci-danger: var(--c-danger);
+  --color-ci-skeleton: var(--c-skeleton);
 }
 
-.input {
-  @apply w-full bg-slate-800/50 border border-slate-700 rounded-lg py-2 pl-10 pr-4 text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-cyan-500 focus:border-transparent;
+html,
+body {
+  background-color: var(--c-page);
+  color: var(--c-text);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.auth-input-icon {
-  @apply absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 size-5;
+/* ---------- Message bubble tails ---------- */
+
+.ci-bubble {
+  position: relative;
 }
 
-.auth-input-label {
-  @apply block text-sm font-medium text-slate-300 mb-2;
+.ci-bubble-in {
+  border-top-left-radius: 0;
 }
 
-.auth-badge {
-  @apply inline-flex items-center px-3 py-1 text-xs font-medium rounded-full bg-cyan-500/20 text-cyan-300;
+.ci-bubble-out {
+  border-top-right-radius: 0;
 }
 
-.auth-btn {
-  @apply w-full bg-cyan-500 text-white rounded-lg py-2.5 font-medium
-  hover:bg-cyan-600 focus:ring-2 focus:ring-cyan-500;
+.ci-bubble-in::before,
+.ci-bubble-out::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-top: 10px solid;
 }
 
-.auth-link {
-  @apply px-4 py-2 inline-block bg-cyan-500/10 rounded-lg text-cyan-400
-  hover:text-cyan-500 text-sm transition-colors;
+.ci-bubble-in::before {
+  left: -8px;
+  border-left: 8px solid transparent;
+  border-top-color: var(--c-bubble-in);
+}
+
+.ci-bubble-out::before {
+  right: -8px;
+  border-right: 8px solid transparent;
+  border-top-color: var(--c-bubble-out);
 }
