@@ -3,9 +3,10 @@ import { useChatStore } from "../store/useChatStore";
 import NoChatsFound from "./NoChatsFound";
 import { useAuthStore } from "../store/useAuthStore";
 import UsersLoadingSkeleton from "./UserLoadingSkeleton";
+import UserRow from "./UserRow";
 
 function ChatsList() {
-  const { getMyChatPartners, chats, isUsersLoading, setSelectedUser } = useChatStore();
+  const { getMyChatPartners, chats, isUsersLoading, selectedUser, setSelectedUser } = useChatStore();
   const { onlineUsers } = useAuthStore();
 
   useEffect(() => {
@@ -17,26 +18,15 @@ function ChatsList() {
 
   return (
     <>
-      {chats.map((chat) => {
-        const isOnline = onlineUsers.includes(chat._id);
-
-        return (
-          <div
-            key={chat._id}
-            className="bg-cyan-500/10 p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors"
-            onClick={() => setSelectedUser(chat)}
-          >
-            <div className="flex items-center gap-3">
-              <div className={`avatar ${isOnline ? "online" : "offline"} z-50`}>
-                <div className="size-12 rounded-full">
-                  <img src={chat.profilePic || "/avatar.png"} alt={chat.fullName} />
-                </div>
-              </div>
-              <h4 className="text-slate-200 font-medium truncate">{chat.fullName}</h4>
-            </div>
-          </div>
-        );
-      })}
+      {chats.map((chat) => (
+        <UserRow
+          key={chat._id}
+          user={chat}
+          isOnline={onlineUsers.includes(chat._id)}
+          isSelected={selectedUser?._id === chat._id}
+          onClick={() => setSelectedUser(chat)}
+        />
+      ))}
     </>
   );
 }
