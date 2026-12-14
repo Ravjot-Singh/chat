@@ -1,14 +1,15 @@
-import { MessageCircleIcon } from "lucide-react";
+import { UsersIcon } from "lucide-react";
+import Logo from "./Logo";
 
 const NoConversationPlaceholder = () => {
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center p-6">
-      <div className="size-20 bg-cyan-500/20 rounded-full flex items-center justify-center mb-6">
-        <MessageCircleIcon className="size-10 text-cyan-400" />
-      </div>
-      <h3 className="text-xl font-semibold text-slate-200 mb-2">Select a conversation</h3>
-      <p className="text-slate-400 max-w-md">
-        Choose a contact from the sidebar to start chatting or continue a previous conversation.
+    <div className="flex h-full flex-col items-center justify-center bg-ci-chat p-6 text-center">
+      <Logo className="size-16 rounded-2xl" iconClassName="size-9" />
+      <h2 className="mt-4 text-2xl font-semibold text-ci-text-strong">Chat-In</h2>
+      <p className="mt-1 text-ci-muted">Select a chat to start messaging</p>
+      <p className="mt-6 flex items-center gap-2 text-sm text-ci-muted">
+        <UsersIcon className="size-4" aria-hidden="true" />
+        Find people in the Contacts tab
       </p>
     </div>
   );

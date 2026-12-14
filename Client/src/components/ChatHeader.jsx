@@ -1,7 +1,8 @@
-import { XIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useEffect } from "react";
 import { useAuthStore } from "../store/useAuthStore";
+import Avatar from "./Avatar";
 
 function ChatHeader() {
   const { selectedUser, setSelectedUser } = useChatStore();
@@ -14,33 +15,29 @@ function ChatHeader() {
     };
 
     window.addEventListener("keydown", handleEscKey);
-
- 
     return () => window.removeEventListener("keydown", handleEscKey);
   }, [setSelectedUser]);
 
   return (
-    <div
-      className="flex justify-between items-center bg-slate-800/50 border-b
-   border-slate-700/50 max-h-21 px-6 flex-1"
-    >
-      <div className="flex items-center space-x-3">
-        <div className={`avatar ${isOnline ? "online" : "offline"} z-50`}>
-          <div className="w-12 rounded-full">
-            <img src={selectedUser.profilePic || "/avatar.png"} alt={selectedUser.fullName} />
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-slate-200 font-medium">{selectedUser.fullName}</h3>
-          <p className="text-slate-400 text-sm">{isOnline ? "Online" : "Offline"}</p>
-        </div>
-      </div>
-
-      <button onClick={() => setSelectedUser(null)}>
-        <XIcon className="w-5 h-5 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer" />
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-ci-chat-bar-border bg-ci-chat-bar px-3 text-ci-bar-text md:px-4">
+      <button
+        type="button"
+        onClick={() => setSelectedUser(null)}
+        className="-ml-1 grid size-9 place-items-center rounded-full transition-colors hover:bg-ci-bar-hover md:hidden"
+        aria-label="Back to chats"
+      >
+        <ArrowLeftIcon className="size-5" />
       </button>
-    </div>
+
+      <Avatar src={selectedUser.profilePic} alt={selectedUser.fullName} className="size-10" />
+
+      <div className="min-w-0">
+        <h2 className="truncate font-medium leading-tight">{selectedUser.fullName}</h2>
+        <p className={`text-xs ${isOnline ? "text-ci-bar-status" : "text-ci-bar-muted"}`}>
+          {isOnline ? "Online" : "Offline"}
+        </p>
+      </div>
+    </header>
   );
 }
 export default ChatHeader;
