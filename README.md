@@ -2,9 +2,10 @@
 
 A lightweight, real-time one-to-one messaging platform built with the MERN stack (MongoDB, Express, React, Node.js) and Socket.IO.
 
-Users can create accounts, log in, browse other users, start conversations, exchange text and image messages in real time, update their profile picture, see online presence, toggle sound effects, and receive a welcome email after signup.
+Users can create accounts, log in, browse other users, start conversations, exchange text and image messages in real time, update their profile picture, see online presence, toggle sound effects, switch between light and dark themes, and receive a welcome email after signup.
 
-Deployment link :- https://chat-g9ly.onrender.com
+The interface has two themes: a **light mode** styled like WhatsApp (in a soft blue instead of green) and a **dark mode** styled like Discord. It follows the operating system's theme by default and works on both desktop and mobile screens.
+
 ---
 
 ## Table of Contents
@@ -46,7 +47,7 @@ Deployment link :- https://chat-g9ly.onrender.com
 | Zustand | Global state management |
 | Axios | REST API calls |
 | Socket.IO Client | Real-time events |
-| Tailwind CSS + DaisyUI | Styling and UI components |
+| Tailwind CSS v4 | Styling, with custom light/dark theme colours |
 | lucide-react | Icons |
 | react-hot-toast | Toast notifications |
 | Browser Audio APIs | Keyboard, click, and notification sounds |
@@ -75,11 +76,19 @@ Deployment link :- https://chat-g9ly.onrender.com
 ```
 chat-in/
 ├── Client/
+│   ├── index.html          # sets the theme before first paint
+│   ├── public/             # favicon, default avatar, sounds
 │   └── src/
 │       ├── main.jsx
 │       ├── App.jsx
+│       ├── index.css       # theme colour tokens + bubble tails
+│       ├── pages/          # ChatPage, LoginPage, SignUpPage
+│       ├── components/     # layout, sidebar, conversation, auth pieces
+│       ├── hooks/          # useKeyboardSound, useProfilePhotoPicker
+│       ├── store/          # useAuthStore, useChatStore, useThemeStore
 │       └── lib/
-│           └── axios.js
+│           ├── axios.js
+│           └── date.js     # time and "Today"/"Yesterday" labels
 └── Server/
     └── ... (routes, controllers, models, middleware, lib)
 ```
@@ -98,8 +107,13 @@ chat-in/
   - `/signup` → `SignUpPage` (unauthenticated users only)
 - Redirects authenticated users away from `/login` and `/signup`.
 - Redirects unauthenticated users to `/login`.
-- Renders `react-hot-toast` notifications globally.
-- Provides the shared dark visual background, grid pattern, cyan/pink accents, and animated layout container.
+- Renders `react-hot-toast` notifications globally, coloured to match the current theme.
+- Loads the theme store so the app follows the system theme.
+
+### `Client/src/index.css`
+- Defines every interface colour as a CSS variable (`--c-*`), once for `[data-theme="light"]` and once for `[data-theme="dark"]`.
+- Exposes them to Tailwind as `ci-*` colours (for example `bg-ci-accent`, `text-ci-muted`, `bg-ci-bubble-out`), so components never hard-code colours.
+- Draws the tails on message bubbles (`.ci-bubble-in`, `.ci-bubble-out`).
 
 ### `Client/src/lib/axios.js`
 - Defines the shared Axios instance used across the app.
@@ -176,7 +190,7 @@ chat-in/
 
 ### Profile Update Flow
 
-1. `ProfileHeader` lets the user select a new image.
+1. The user picks a new image from the ⋮ menu ("Change profile photo"), by clicking their avatar in the light-mode header, or by clicking their avatar at the top of the dark-mode icon rail. All three use `useProfilePhotoPicker`.
 2. `FileReader` converts the image to a base64 data URL.
 3. Client sends `PUT /api/auth/update-profile` with `profilePic` (or `profilePicture`).
 4. `protectRoute` verifies the requesting user.
@@ -201,7 +215,8 @@ chat-in/
 
 **Frontend**
 - `MessageInput` supports both text and image messages.
-- Images are converted to base64 previews via `FileReader`.
+- The text box grows with its content up to about five lines. **Enter** sends; **Shift+Enter** adds a new line.
+- Images (up to 5 MB) are attached with the paperclip button and converted to base64 previews via `FileReader`.
 - An optimistic temporary message is created and shown immediately, before the server responds.
 - Client sends `POST /api/messages/send/:receiverId`.
 - On server response, the temporary message is replaced with the saved MongoDB message.
@@ -224,7 +239,7 @@ chat-in/
 
 ## Client Architecture
 
-The frontend is component-based, with two Zustand stores driving global state.
+The frontend is component-based, with three Zustand stores driving global state.
 
 ### `useAuthStore`
 - `authUser`
@@ -258,33 +273,49 @@ The frontend is component-based, with two Zustand stores driving global state.
 - `setActiveTab()`
 - `setSelectedUser()`
 
+### `useThemeStore`
+- `theme` — `"light"` or `"dark"`.
+- `toggleTheme()` — switches theme and saves the choice in `localStorage` (`theme` key).
+- With no saved choice, the theme follows the operating system (`prefers-color-scheme`) and updates live when the system setting changes.
+- The current theme is written to `<html data-theme="...">`. A small script in `index.html` does the same before React loads, so the page never flashes the wrong theme.
+
 ---
 
 ## Chat Page Layout
 
-`ChatPage` is the main authenticated screen.
+`ChatPage` is the main authenticated screen. It fills the whole browser window, and its layout depends on the theme and screen size.
 
-**Layout**
-- Left sidebar: `ProfileHeader`, `ActiveTabSwitch`, and either `ChatsList` or `ContactList`.
-- Right panel: `ChatContainer` when a user is selected, otherwise `NoConversationPlaceholder`.
-- `BorderAnimatedContainer` provides the shared animated border and layout styling.
+**Desktop layout**
+
+| | Light mode (WhatsApp style) | Dark mode (Discord style) |
+|---|---|---|
+| Panes | Sidebar (360px) + conversation | Icon rail (72px) + sidebar (300px) + conversation |
+| Controls | Blue header bar at the top of the sidebar: your avatar, theme toggle, sound toggle, ⋮ menu | `IconRail`: your avatar, Chats, theme toggle, sound toggle, logout |
+
+**Mobile layout (both themes)**
+- The chat list fills the screen, with a header showing "Chat-In", the theme and sound toggles, and the ⋮ menu.
+- Opening a chat replaces the list with the conversation; the back arrow in the chat header returns to the list.
+- The icon rail is not shown on mobile.
 
 **Sidebar**
-- `ProfileHeader` — shows the current user's avatar and name; allows profile picture upload, logout, and sound toggle.
-- `ActiveTabSwitch` — switches between previous conversations and all contacts.
-- `ChatsList` — calls `GET /api/messages/chats`; shows users with an existing message relationship, with online/offline status from `onlineUsers`.
+- `SidebarHeader` — the header bar described above. The ⋮ menu (`ProfileMenu`) has "Change profile photo" and "Log out".
+- `ActiveTabSwitch` — pill tabs switching between previous conversations (Chats) and all users (Contacts).
+- `ChatsList` — calls `GET /api/messages/chats`; shows users with an existing message relationship.
 - `ContactList` — calls `GET /api/messages/contacts`; shows every other registered user.
+- Each row (`UserRow`) shows the user's round avatar with a green dot when online, and their name. The open chat's row is highlighted.
+- `NoChatsFound` is shown when there are no conversations yet, with a button to open the Contacts tab.
 
-**ChatContainer**
-- Loads the conversation whenever `selectedUser` changes.
-- Calls `GET /api/messages/:userId`.
-- Subscribes to the `newMessage` Socket.IO event.
-- Displays messages chronologically — sent messages align right, received align left.
-- Auto-scrolls to the newest message.
-- Shows loading skeletons while history loads.
-- Shows `NoChatHistoryPlaceholder` when no messages exist.
-- Renders `MessageInput` for composing new messages.
+**Conversation (`ChatContainer`)**
+- `ChatHeader` shows the avatar, name and Online/Offline status (plus a back arrow on mobile).
+- Loads the conversation whenever `selectedUser` changes via `GET /api/messages/:userId`, and subscribes to the `newMessage` Socket.IO event.
+- `MessageBubble` renders each message as a bubble with a tail: your messages on the right, theirs on the left. The time sits in the bubble's bottom-right corner; images appear inside the bubble.
+- `DateSeparator` adds a "Today", "Yesterday" or date pill (for example "12 Dec 2026") whenever the day changes.
+- Auto-scrolls to the newest message and shows loading skeletons while history loads.
+- `NoChatHistoryPlaceholder` shows "No messages yet — say hi 👋" for a new conversation.
+- `MessageInput` is the input bar at the bottom.
 - Pressing **Escape** closes the current conversation.
+
+When no chat is open on desktop, `NoConversationPlaceholder` shows the Chat-In logo and "Select a chat to start messaging".
 
 ---
 
@@ -303,7 +334,7 @@ Socket.IO is initialized in `lib/socket.js`, wrapping the Express HTTP server.
 - On connect, the server broadcasts `getOnlineUsers`.
 - On disconnect, the server removes the user and re-broadcasts the updated list.
 - The client stores this list in `useAuthStore.onlineUsers`.
-- `ChatsList`, `ContactList`, and `ChatHeader` all consume this list to render online/offline indicators.
+- `ChatsList`, `ContactList` (through `UserRow`), and `ChatHeader` all consume this list to render online/offline indicators.
 
 ### Message Events
 - The server emits `newMessage` to the receiver's socket only.
@@ -467,16 +498,28 @@ In production, the backend serves the compiled frontend directly from `Client/di
 
 ## UI & Design
 
-- Dark slate visual theme with cyan highlights.
-- Animated gradient borders (`BorderAnimatedContainer`).
-- Responsive two-column authentication screens.
-- Two-panel chat interface (sidebar + conversation view).
-- DaisyUI avatar, tab, and chat bubble styling.
+- **Two themes.** Light mode looks like WhatsApp in a soft blue; dark mode looks like Discord. The app follows the system theme until the user picks one with the sun/moon toggle.
+- **Full-screen layout** on every screen size, with a WhatsApp-style mobile flow.
+- **System font** (Segoe UI / SF Pro / Roboto) and comfortable spacing.
+- **Round avatars** with a green online dot; the default `avatar.png` is used when no picture is set.
+- **Message bubbles with tails**, the time inside each bubble, and date pills between days.
+- **Login and signup** use a centred card with the Chat-In logo. In light mode a blue band sits behind the top of the card; in dark mode the card sits on a dark grey page. Both pages have a theme toggle in the corner.
 - Loading skeletons for users and messages.
 - Toast notifications for success/failure states.
-- Profile image fallbacks when no picture is set.
 - Keyboard, mouse-click, and notification sound effects (toggleable).
-- Responsive behavior hides the auth illustration on smaller screens.
+
+### Theme colours
+
+| | Light | Dark |
+|---|---|---|
+| Accent (buttons, links, header) | `#4A7FC1` | `#5B9BEF` |
+| Sidebar | `#FFFFFF` | `#2B2D31` |
+| Conversation background | `#EEF2F7` | `#313338` |
+| Icon rail | — | `#1E1F22` |
+| Your bubbles | `#DCEBFF` | `#2F3B4E` |
+| Their bubbles | `#FFFFFF` | `#383A40` |
+
+All colours live in `Client/src/index.css`. To change a colour, edit its `--c-*` variable there; components pick it up automatically.
 
 ---
 
@@ -488,7 +531,6 @@ These are current limitations in the codebase which will be fixed in near future
 - **Single-socket-per-user presence.** `userSocketMap` supports only one active socket per user, so multiple open tabs/devices can overwrite each other's presence.
 - **Disconnect race condition.** An older socket disconnecting after a newer one has replaced it can incorrectly remove the newer socket's presence mapping.
 - **No empty-state for `ContactList`.**
-- **`ProfileHeader` always shows the current user as online locally**, regardless of actual socket presence state.
 
 ---
 
@@ -501,4 +543,4 @@ When modifying chat-in, please preserve the following unless a requirement expli
 - The **cookie-based JWT authentication model**.
 - **Socket.IO event names** (`newMessage`, `getOnlineUsers`, etc.).
 - **MongoDB relationships** between `User` and `Message`.
-- The **Tailwind/DaisyUI visual language** already established across the app.
+- The **light (WhatsApp-style) and dark (Discord-style) themes**. Use the `ci-*` theme colours from `Client/src/index.css` instead of hard-coded Tailwind colours, so new UI works in both themes.
